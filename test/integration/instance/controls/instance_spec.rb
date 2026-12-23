@@ -64,7 +64,7 @@ control 'memcached-instance-04' do
   title 'Configured command lines match resource properties'
 
   commands = [
-    "-m 64 -u #{memcache_user} -c 1024 -I 1m -U 11212 -p 11212 -l 0.0.0.0 -v",
+    "-m 64 -u #{memcache_user} -c 1024 -I 1m -U 11212 -p 11212 -l 127.0.0.1 -l 127.0.0.2 -v -B ascii -b 512 -R 10 -f 1.3 -n 64 -M -F",
     '-m 64 -u memcached_other_user -c 1024 -I 1m -U 11213 -p 11213 -l 0.0.0.0 -v -t 10',
     '-m 64 -u memcached_painful_cache -c 1024 -I 1m -U 11214 -p 11214 -l 0.0.0.0 -v -t 10',
     "-m 64 -u #{memcache_user} -c 1024 -I 1m -s /var/run/memcached/socket -a 750 -v",

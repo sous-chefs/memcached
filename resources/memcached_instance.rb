@@ -13,7 +13,16 @@ property :install, [true, false], default: true
 property :memory, [Integer, String], default: 64
 property :port, [Integer, String], default: 11_211
 property :udp_port, [Integer, String], default: 11_211
-property :listen, String, default: '0.0.0.0'
+property :listen, [String, Array], default: '0.0.0.0',
+                                   callbacks: { 'must provide at least one listen address' => proc { |v| !Array(v).empty? && Array(v).all? { |address| address.is_a?(String) && !address.strip.empty? } } }
+property :protocol, String, equal_to: %w(auto ascii binary)
+property :listen_backlog, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :requests_per_event, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :slab_growth_factor, [Float, Integer], callbacks: { 'must exceed one' => proc { |v| v.finite? && v > 1 } }
+property :minimum_chunk_size, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :disable_evictions, [true, false], default: false
+property :disable_flush_all, [true, false], default: false
+property :disable_dumping, [true, false], default: false
 property :socket, String, default: ''
 property :socket_mode, String, default: ''
 property :maxconn, [Integer, String], default: 1024
@@ -117,7 +126,7 @@ action_class do
       After=network.target
 
       [Service]
-      User=#{new_resource.user}
+      User=#{new_resource.user}#{"\nGroup=#{new_resource.group}" if new_resource.group}
       LimitNOFILE=#{new_resource.ulimit}
       ExecStart=#{binary_path} #{cli_options}
       Restart=on-failure

@@ -3,6 +3,14 @@
 apt_update 'update' if platform_family?('debian')
 
 memcached_instance 'web_cache' do
+  listen %w(127.0.0.1 127.0.0.2)
+  protocol 'ascii'
+  listen_backlog 512
+  requests_per_event 10
+  slab_growth_factor 1.3
+  minimum_chunk_size 64
+  disable_evictions true
+  disable_flush_all true
   port 11_212
   udp_port 11_212
   memory 64
