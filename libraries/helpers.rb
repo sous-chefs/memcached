@@ -59,7 +59,8 @@ module Memcached
 -I #{new_resource.max_object_size}"
       # If sockets are used, ports are disabled by default
       if new_resource.socket.empty?
-        options << " -U #{new_resource.udp_port} -p #{new_resource.port} -l #{new_resource.listen}"
+        options << " -U #{new_resource.udp_port} -p #{new_resource.port}"
+        Array(new_resource.listen).each { |address| options << " -l #{address}" }
       end
 
       options << " -s #{new_resource.socket}" unless new_resource.socket.empty?
@@ -78,6 +79,14 @@ module Memcached
       options << " -#{log_arg}" unless log_arg.empty?
 
       options << " -t #{new_resource.threads}" if new_resource.threads
+      options << " -B #{new_resource.protocol}" if new_resource.protocol
+      options << " -b #{new_resource.listen_backlog}" if new_resource.listen_backlog
+      options << " -R #{new_resource.requests_per_event}" if new_resource.requests_per_event
+      options << " -f #{new_resource.slab_growth_factor}" if new_resource.slab_growth_factor
+      options << " -n #{new_resource.minimum_chunk_size}" if new_resource.minimum_chunk_size
+      options << ' -M' if new_resource.disable_evictions
+      options << ' -F' if new_resource.disable_flush_all
+      options << ' -X' if new_resource.disable_dumping
       options << " #{new_resource.extra_cli_options.join(' ')}" unless new_resource.extra_cli_options.empty?
       options
     end
