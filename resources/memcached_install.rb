@@ -24,7 +24,6 @@ action :create do
 
   group new_resource.group do
     system true
-    not_if "getent passwd #{new_resource.user}"
     only_if { new_resource.manage_user }
   end
 

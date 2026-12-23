@@ -4,6 +4,8 @@ apt_update 'update' if platform_family?('debian')
 
 memcached_instance 'web_cache' do
   listen %w(127.0.0.1 127.0.0.2)
+  memory_max 256
+  restart_delay 5
   protocol 'ascii'
   listen_backlog 512
   requests_per_event 10

@@ -22,6 +22,19 @@ describe 'memcached_install' do
       it { is_expected.to create_directory('/var/run/memcached').with(user: 'memcache', group: 'memcache', mode: '0755') }
     end
 
+    context 'with an existing account and a new service group' do
+      before { stub_command('getent passwd memcache').and_return(true) }
+
+      recipe do
+        memcached_install 'cache' do
+          group 'cache-users'
+        end
+      end
+
+      it { is_expected.to create_group('cache-users') }
+      it { is_expected.to create_user('memcache').with(gid: 'cache-users') }
+    end
+
     context 'with a package version' do
       recipe do
         memcached_install 'memcached' do

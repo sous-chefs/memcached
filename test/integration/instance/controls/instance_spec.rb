@@ -23,6 +23,11 @@ control 'memcached-instance-02' do
   impact 1.0
   title 'Configured services are enabled and running'
 
+  describe file('/etc/systemd/system/memcached_web_cache.service') do
+    its('content') { should include 'MemoryMax=256M' }
+    its('content') { should include 'RestartSec=5' }
+  end
+
   %w(
     memcached_backend_cache
     memcached_web_cache

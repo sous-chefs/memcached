@@ -10,6 +10,8 @@ property :instance_name, String, name_property: true
 property :package_name, String, default: 'memcached'
 property :package_version, String
 property :install, [true, false], default: true
+property :memory_max, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
+property :restart_delay, Integer, callbacks: { 'must be nonnegative' => proc { |n| n >= 0 } }
 property :memory, [Integer, String], default: 64
 property :port, [Integer, String], default: 11_211
 property :udp_port, [Integer, String], default: 11_211
@@ -127,9 +129,9 @@ action_class do
 
       [Service]
       User=#{new_resource.user}#{"\nGroup=#{new_resource.group}" if new_resource.group}
-      LimitNOFILE=#{new_resource.ulimit}
+      LimitNOFILE=#{new_resource.ulimit}#{"\nMemoryMax=#{new_resource.memory_max}M" if new_resource.memory_max}
       ExecStart=#{binary_path} #{cli_options}
-      Restart=on-failure
+      Restart=on-failure#{"\nRestartSec=#{new_resource.restart_delay}" if new_resource.restart_delay}
 
       # Various security configurations from:
       # https://github.com/memcached/memcached/blob/master/scripts/memcached.service
@@ -151,6 +153,7 @@ action_class do
 
   def install_memcached
     memcached_install new_resource.package_name do
+      package_name new_resource.package_name
       package_version new_resource.package_version
       user service_user
       group service_group

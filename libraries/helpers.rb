@@ -61,10 +61,11 @@ module Memcached
       if new_resource.socket.empty?
         options << " -U #{new_resource.udp_port} -p #{new_resource.port}"
         Array(new_resource.listen).each { |address| options << " -l #{address}" }
+      else
+        options << " -s #{new_resource.socket}"
+        options << " -a #{new_resource.socket_mode}" unless new_resource.socket_mode.empty?
       end
 
-      options << " -s #{new_resource.socket}" unless new_resource.socket.empty?
-      options << " -a #{new_resource.socket_mode}" unless new_resource.socket_mode.empty?
       options << " -o #{new_resource.experimental_options.join(',')}" unless new_resource.experimental_options.empty?
 
       log_arg = ''
