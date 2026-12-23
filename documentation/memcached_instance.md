@@ -19,6 +19,8 @@ Creates and manages a systemd memcached instance.
 * `package_name` - String, default `'memcached'`. Package installed before creating the instance.
 * `package_version` - String, default `nil`. Package version to install.
 * `install` - true or false, default `true`. Whether to install the package and shared directories.
+* `memory_max` - Positive Integer. Optional systemd `MemoryMax` in MiB for the whole service. Allow room above `memory` for process overhead. Requires memory controller support.
+* `restart_delay` - Nonnegative Integer. Optional systemd `RestartSec` in seconds before restarting after a failure.
 * `memory` - Integer or String, default `64`. Memory allocated for the cache in MB.
 * `port` - Integer or String, default `11211`. TCP port.
 * `udp_port` - Integer or String, default `11211`. UDP port.
@@ -32,7 +34,7 @@ Creates and manages a systemd memcached instance.
 * `disable_flush_all` - Boolean, default false. Disable the flush_all command.
 * `disable_dumping` - Boolean, default false. Disable cachedump and metadump commands.
 * `socket` - String, default `''`. Unix socket path. Setting this disables TCP and UDP options.
-* `socket_mode` - String, default `''`. Unix socket file mode.
+* `socket_mode` - String, default `''`. Unix socket file mode. Ignored for TCP and UDP listeners.
 * `maxconn` - Integer or String, default `1024`. Maximum connections.
 * `user` - String, platform default. Service user.
 * `group` - String, platform default. Group assigned to the managed instance user. An explicit value also sets the systemd service group for externally managed accounts.
@@ -66,6 +68,8 @@ memcached_instance 'web_cache' do
   port 11_212
   udp_port 11_212
   memory 128
+  memory_max 256
+  restart_delay 5
   action [:create, :enable, :start]
 end
 ```

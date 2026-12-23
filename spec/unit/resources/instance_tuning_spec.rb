@@ -12,6 +12,9 @@ describe 'memcached instance tuning' do
       memcached_instance 'edge' do
         install false
         group 'edge-cache'
+        memory_max 256
+        restart_delay 0
+        socket_mode '750'
         listen %w(127.0.0.1 127.0.0.2)
         protocol 'ascii'
         listen_backlog 512
@@ -25,6 +28,14 @@ describe 'memcached instance tuning' do
     end
 
     let(:unit) { chef_run.systemd_unit('memcached_edge.service').content }
+
+    it 'omits the socket permissions flag for a network listener' do
+      expect(unit).not_to include(' -a 750')
+    end
+
+    it 'sets a memory ceiling and accepts zero restart delay' do
+      expect(unit).to include("MemoryMax=256M\n", "RestartSec=0\n")
+    end
 
     it 'sets the explicit service group even with externally managed accounts' do
       expect(unit).to include("Group=edge-cache\n")
@@ -55,12 +66,12 @@ describe 'memcached instance tuning' do
       unit = chef_run.systemd_unit('memcached_local.service').content
       expect(unit).to include("-s /run/memcached/local.sock -v\n")
       expect(unit).not_to match(/ -[lUpBbRfnMFX]\b/)
-      expect(unit).not_to include("\nGroup=")
+      expect(unit).not_to include("\nGroup=", 'MemoryMax=', 'RestartSec=')
     end
 
     it 'rejects invalid tuning values' do
       instance = chef_run.find_resource(:memcached_instance, 'local')
-      [[:listen, []], [:protocol, 'other'], [:slab_growth_factor, 1.0], [:requests_per_event, 0],
+      [[:memory_max, 0], [:restart_delay, -1], [:listen, []], [:protocol, 'other'], [:slab_growth_factor, 1.0], [:requests_per_event, 0],
        [:minimum_chunk_size, -1], [:listen_backlog, 0]].each do |key, value|
         expect { instance.public_send(key, value) }.to raise_error(Chef::Exceptions::ValidationFailed)
       end

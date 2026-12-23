@@ -15,7 +15,7 @@ Installs the memcached package and prepares the shared user and runtime director
 * `group` - String, platform default. Service group.
 * `log_dir` - String, default `'/var/log/memcached'`. Log directory to create.
 * `run_dir` - String, default `'/var/run/memcached'`. Runtime directory to create.
-* `manage_user` - true or false, default `true`. Whether to manage the service user and group.
+* `manage_user` - true or false, default `true`. Manage the group even if the service user already exists. Set to false to leave both accounts untouched.
 * `manage_directories` - true or false, default `true`. Whether to manage log and runtime directories.
 
 ## Examples

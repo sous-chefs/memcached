@@ -50,6 +50,18 @@ describe 'memcached_instance' do
       end
     end
 
+    context 'with a custom distribution package' do
+      recipe do
+        memcached_instance 'edge' do
+          package_name 'memcached-custom'
+          package_version '1.6.20'
+        end
+      end
+
+      it { is_expected.to install_package('memcached-custom').with(version: '1.6.20') }
+      it { is_expected.not_to install_package('memcached') }
+    end
+
     context 'with a socket and custom user' do
       recipe do
         memcached_instance 'socket' do
