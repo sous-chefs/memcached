@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [8.1.0](https://github.com/sous-chefs/memcached/compare/v8.0.1...v8.1.0) (2026-12-23)
+
+
+### Features
+
+* manage instance memory and restart policies ([#204](https://github.com/sous-chefs/memcached/issues/204)) ([cc34f6e](https://github.com/sous-chefs/memcached/commit/cc34f6e7087188b85d302c928fb45be96dc5dcc6))
+* tune instance networking, slab allocation and cache commands ([#202](https://github.com/sous-chefs/memcached/issues/202)) ([075374a](https://github.com/sous-chefs/memcached/commit/075374a7267f8e6b46dd74f8984eabfdf78c1538))
+
 ## [8.0.1](https://github.com/sous-chefs/memcached/compare/v8.0.0...v8.0.1) (2026-12-21)
 
 
